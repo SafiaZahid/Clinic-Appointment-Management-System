@@ -762,10 +762,10 @@
   opacity: 0.92;
 }
 @media (max-width: 720px) {
-  .team-banner { aspect-ratio: 4 / 5; }
-  .team-banner img { object-position: 50% 20%; }
-  .team-banner::after { background: linear-gradient(0deg, rgba(7, 54, 70, 0.92) 0%, rgba(7, 54, 70, 0.4) 45%, rgba(7, 54, 70, 0) 70%); }
-  .team-banner figcaption { top: auto; bottom: 20px; left: 20px; right: 20px; transform: none; max-width: none; }
+  .team-banner { aspect-ratio: auto; background: linear-gradient(150deg, #0d9488 0%, #0e7490 55%, #1d4ed8 100%); }
+  .team-banner img { height: auto; aspect-ratio: 16 / 9; object-position: 50% 30%; }
+  .team-banner::after { display: none; }
+  .team-banner figcaption { position: static; transform: none; max-width: none; padding: 20px 22px 24px; }
 }
 
 @media (min-width: 721px) {
@@ -777,7 +777,7 @@
     background: linear-gradient(150deg, #0d9488 0%, #0e7490 55%, #1d4ed8 100%);
   }
   .team-banner::after { display: none; }
-  .team-banner img { grid-column: 2; grid-row: 1; object-position: 50% 30%; min-height: 340px; }
+  .team-banner img { grid-column: 2; grid-row: 1; object-position: 30% 30%; min-height: 340px; }
   .team-banner figcaption {
     position: static;
     transform: none;
@@ -788,3 +788,34 @@
     padding: 32px clamp(24px, 3.5vw, 48px);
   }
 }
+
+/* doctors banner (Meet our doctors) */
+.doc-banner {
+  position: relative;
+  margin: 0 0 40px;
+  border-radius: 28px;
+  overflow: hidden;
+  aspect-ratio: 16 / 6;
+  box-shadow: var(--shadow);
+  background: #0f766e;
+}
+.doc-banner img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 24%; display: block; }
+.doc-banner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(7, 54, 70, 0.9) 0%, rgba(7, 54, 70, 0.35) 34%, rgba(7, 54, 70, 0) 58%);
+}
+.doc-banner figcaption {
+  position: absolute;
+  z-index: 1;
+  left: clamp(20px, 3.5vw, 44px);
+  right: 20px;
+  bottom: clamp(16px, 2.6vw, 30px);
+  display: grid;
+  gap: 4px;
+  color: #fff;
+}
+.doc-banner figcaption b { font-family: var(--font-display); font-size: clamp(20px, 2.6vw, 32px); line-height: 1.15; }
+.doc-banner figcaption span { font-size: 15px; opacity: 0.92; }
+@media (max-width: 720px) { .doc-banner { aspect-ratio: 4 / 3; border-radius: 22px; } .doc-banner img { object-position: 50% 20%; } }

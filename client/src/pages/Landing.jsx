@@ -186,6 +186,13 @@ export default function Landing() {
             <h2>Experienced, caring and board certified</h2>
             <p>Pick a doctor and we'll take you straight into booking.</p>
           </div>
+          <figure className="doc-banner reveal">
+            <img src="/doctors.jpg" alt="Our doctors and nurses" loading="lazy" />
+            <figcaption>
+              <b>Care you can trust</b>
+              <span>Board-certified specialists, ready when you are.</span>
+            </figcaption>
+          </figure>
           {doctors.loading ? (
             <div className="doc-grid">
               {[0, 1, 2, 3].map((i) => (

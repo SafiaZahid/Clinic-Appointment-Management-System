@@ -184,3 +184,15 @@ Privacy decisions: admins can **not** read medical records (they manage accounts
 
 - Dates are stored as midnight UTC of the chosen calendar day; the "past" check converts date + time using `CLINIC_TIMEZONE`.
 - Times are 24-hour `HH:MM` strings.
+
+## Deploy on Vercel (serverless)
+
+`api/index.js` wraps the Express app (`src/app.js`) as a Vercel function and `vercel.json` sends every path to it. Locally nothing changes (`npm run dev`).
+
+1. New Vercel project, import the repo, **Root Directory = `server`**, Framework = Other.
+2. Environment variables: `MONGO_URI`, `JWT_SECRET` (32+ chars), `CLIENT_URL` (the client's Vercel URL; comma-separate several), `ADMIN_NAME/EMAIL/PASSWORD`, `SEED_SAMPLE_DATA=true` (optional, for demo accounts), `CLINIC_*`.
+3. Atlas → Network Access → allow `0.0.0.0/0` (Vercel has no fixed IP).
+4. Deploy, then open `https://YOUR-API.vercel.app/api/health`.
+5. In the client project set `VITE_API_URL=https://YOUR-API.vercel.app/api` and redeploy it.
+
+Notes: a cold start connects to MongoDB (about 1 to 3 s on the first request); no background jobs are used, so nothing else is needed.
