@@ -1,7 +1,8 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import Icon from "../../components/ui/Icon";
 import { EmptyState, ErrorState, PageHeader, SkeletonCards, SkeletonRows, StatCard } from "../../components/ui";
-import { AppointmentCard } from "../../components/AppointmentParts";
+import { AppointmentCard, AppointmentDetailsModal } from "../../components/AppointmentParts";
 import { adminApi } from "../../api/endpoints";
 import { useDocumentTitle, useLoad } from "../../utils/hooks";
 import { STATUSES, statusLabel } from "../../utils/format";
@@ -15,6 +16,7 @@ export default function AdminDashboard() {
     return { stats: s.stats, recent: a.appointments.slice(0, 5) };
   }, []);
 
+  const [selected, setSelected] = useState(null);
   const s = data?.stats;
   const total = s?.totalAppointments || 0;
 
@@ -51,7 +53,7 @@ export default function AdminDashboard() {
               ) : (
                 <div className="appt-list">
                   {data.recent.map((a, i) => (
-                    <AppointmentCard key={a._id} appointment={a} perspective="admin" index={i} onOpen={() => {}} />
+                    <AppointmentCard key={a._id} appointment={a} perspective="admin" index={i} onOpen={() => setSelected(a)} />
                   ))}
                 </div>
               )}
@@ -77,6 +79,15 @@ export default function AdminDashboard() {
             </aside>
           </div>
         </>
+      )}
+
+      {selected && (
+        <AppointmentDetailsModal
+          appointment={selected}
+          perspective="admin"
+          onClose={() => setSelected(null)}
+          footer={<button className="btn btn-ghost" onClick={() => setSelected(null)}>Close</button>}
+        />
       )}
     </>
   );

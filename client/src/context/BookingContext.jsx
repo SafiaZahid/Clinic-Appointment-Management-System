@@ -33,11 +33,18 @@ export const emptyDraft = () => ({
   time: "",
 });
 
+// Privacy: a draft that nobody has touched for this long is thrown away (shared lab PCs).
+const DRAFT_TTL_MS = 15 * 60 * 1000;
+
 const load = () => {
   try {
     const raw = safeStorage.get(KEY, "session");
     if (!raw) return { step: 1, draft: emptyDraft() };
     const parsed = JSON.parse(raw);
+    if (!parsed.ts || Date.now() - parsed.ts > DRAFT_TTL_MS) {
+      safeStorage.remove(KEY, "session");
+      return { step: 1, draft: emptyDraft() };
+    }
     return {
       step: Math.min(Math.max(Number(parsed.step) || 1, 1), 5),
       draft: { ...emptyDraft(), ...(parsed.draft || {}) },
@@ -53,8 +60,25 @@ export function BookingProvider({ children }) {
   const [state, setState] = useState(load);
 
   useEffect(() => {
-    safeStorage.set(KEY, JSON.stringify(state), "session");
+    const blank = JSON.stringify(state.draft) === JSON.stringify(emptyDraft()) && state.step === 1;
+    if (blank) safeStorage.remove(KEY, "session");
+    else safeStorage.set(KEY, JSON.stringify({ ...state, ts: Date.now() }), "session");
   }, [state]);
+
+  // Expire an untouched draft while the page stays open.
+  useEffect(() => {
+    const t = setInterval(() => {
+      const raw = safeStorage.get(KEY, "session");
+      if (!raw) return;
+      try {
+        if (Date.now() - (JSON.parse(raw).ts || 0) > DRAFT_TTL_MS) {
+          safeStorage.remove(KEY, "session");
+          setState({ step: 1, draft: emptyDraft() });
+        }
+      } catch (_) {}
+    }, 60 * 1000);
+    return () => clearInterval(t);
+  }, []);
 
   const update = useCallback((patch) => setState((s) => ({ ...s, draft: { ...s.draft, ...patch } })), []);
   const setStep = useCallback((step) => setState((s) => ({ ...s, step })), []);

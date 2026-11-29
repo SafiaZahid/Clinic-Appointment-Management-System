@@ -99,7 +99,7 @@ export function StepProblem({ draft, update, errors }) {
       </div>
 
       <Field label="Anything else the doctor should know? (optional)" htmlFor="b-note" hint={`${(draft.note || "").length}/300`}>
-        <textarea id="b-note" className="textarea" maxLength={300} placeholder="e.g. chest tightness after climbing stairs, taking blood-pressure medicine" value={draft.note} onChange={(e) => update({ note: e.target.value })} />
+        <textarea id="b-note" className="textarea" autoComplete="off" maxLength={300} placeholder="e.g. chest tightness after climbing stairs, taking blood-pressure medicine" value={draft.note} onChange={(e) => update({ note: e.target.value })} />
       </Field>
     </div>
   );
