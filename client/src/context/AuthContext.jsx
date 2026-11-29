@@ -6,6 +6,15 @@ import { useToast } from "./ToastContext";
 
 const AuthContext = createContext(null);
 const TOKEN_KEY = "clinic_token";
+const ACTIVE_KEY = "clinic_last_active";
+// The session lives in sessionStorage, so closing the browser/tab signs the user out.
+// An inactivity limit also covers browsers that restore tabs after a restart and shared lab PCs.
+const IDLE_MS = (Number(import.meta.env.VITE_IDLE_MINUTES) || 30) * 60 * 1000;
+const touch = () => safeStorage.set(ACTIVE_KEY, String(Date.now()), "session");
+const isIdle = () => {
+  const last = Number(safeStorage.get(ACTIVE_KEY, "session"));
+  return !last || Date.now() - last > IDLE_MS;
+};
 
 export function AuthProvider({ children }) {
   const toast = useToast();
@@ -16,7 +25,9 @@ export function AuthProvider({ children }) {
 
   const clearSession = useCallback(() => {
     setToken(null);
-    safeStorage.remove(TOKEN_KEY);
+    safeStorage.remove(TOKEN_KEY, "session");
+    safeStorage.remove(ACTIVE_KEY, "session");
+    safeStorage.remove(TOKEN_KEY); // older versions kept the token in localStorage
     setUser(null);
   }, []);
 
@@ -30,7 +41,13 @@ export function AuthProvider({ children }) {
 
   // Restore the session on first load.
   useEffect(() => {
-    const saved = safeStorage.get(TOKEN_KEY);
+    safeStorage.remove(TOKEN_KEY); // never trust a token left over in localStorage
+    const saved = safeStorage.get(TOKEN_KEY, "session");
+    if (saved && isIdle()) {
+      clearSession();
+      setLoading(false);
+      return;
+    }
     if (!saved) {
       setLoading(false);
       return;
@@ -43,9 +60,35 @@ export function AuthProvider({ children }) {
       .finally(() => setLoading(false));
   }, [clearSession]);
 
+  // Sign out after a period of inactivity.
+  useEffect(() => {
+    if (!user) return undefined;
+    let last = 0;
+    const mark = () => {
+      const now = Date.now();
+      if (now - last > 15000) {
+        last = now;
+        touch();
+      }
+    };
+    const events = ["pointerdown", "keydown", "scroll", "touchstart"];
+    events.forEach((e) => window.addEventListener(e, mark, { passive: true }));
+    const timer = setInterval(() => {
+      if (isIdle()) {
+        toast.info("You were signed out after a period of inactivity.");
+        clearSession();
+      }
+    }, 30000);
+    return () => {
+      events.forEach((e) => window.removeEventListener(e, mark));
+      clearInterval(timer);
+    };
+  }, [user, clearSession, toast]);
+
   const startSession = useCallback((res) => {
     setToken(res.token);
-    safeStorage.set(TOKEN_KEY, res.token);
+    safeStorage.set(TOKEN_KEY, res.token, "session");
+    touch();
     setUser(res.user);
     return res.user;
   }, []);

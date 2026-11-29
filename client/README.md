@@ -20,6 +20,7 @@ Start the backend first (`cd server && npm install && npm run dev`, port 5000).
 | `VITE_CLINIC_PHONE` | Utility bar phone | +92 42 111 222 333 |
 | `VITE_CLINIC_EMERGENCY` | Emergency number | 1122 |
 | `VITE_DEMO_LOGINS` | Show demo login buttons | true |
+| `VITE_IDLE_MINUTES` | Auto sign-out after this many idle minutes | 30 |
 
 Server `.env`: set `CLIENT_URL=http://localhost:5173` for CORS. Build: `npm run build` (output in `dist/`).
 
@@ -45,5 +46,14 @@ Extras: doctor leave and working hours (*Schedule & Leave*), patient health prof
 ## Notes
 
 - Guests browse doctors through the read-only `/api/public/doctors*` routes (no email/phone exposed); logged-in users use `/api/doctors*`. The server in `server.zip` includes these.
-- The token is stored in `localStorage`; the unsent booking draft in `sessionStorage`.
+- The login token lives in `sessionStorage`: closing the browser/tab signs you out, and an idle timeout (default 30 min) signs you out too. The unsent booking draft is also in `sessionStorage`.
+- A booking is always for the signed-in patient (name, gender and age come from the account).
 - Fonts load from Google Fonts; the UI falls back to system fonts if offline.
+
+## Deploy (Vercel for the client, Render for the API)
+
+1. **API first** (Render, Railway or similar): root directory `server`, build `npm install`, start `npm start`. Environment variables: `MONGO_URI`, `JWT_SECRET`, `CLIENT_URL` (the Vercel URL, comma-separate several), `ADMIN_*`, `SEED_SAMPLE_DATA=true` (for demo logins). In MongoDB Atlas → Network Access, allow `0.0.0.0/0`. Check `https://YOUR-API/api/health`.
+2. **Client on Vercel**: import the repo, set *Root Directory* to `client`, framework *Vite*. Add the env var `VITE_API_URL=https://YOUR-API/api` (must end with `/api`) and the `VITE_CLINIC_*` ones, then deploy. `vercel.json` makes page refreshes work on routes like `/patient/appointments`.
+3. Put the Vercel URL into the API's `CLIENT_URL` and redeploy the API (CORS).
+4. Vite reads env vars at build time: after changing `VITE_*` on Vercel, redeploy.
+5. Before going public: new `JWT_SECRET`, a strong admin password, and hide demo buttons with `VITE_DEMO_LOGINS=false`.

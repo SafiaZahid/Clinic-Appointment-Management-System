@@ -97,6 +97,16 @@ function Thanks({ appointment, embedded, onAnother }) {
 export default function BookingFlow({ embedded = false }) {
   const { draft, step, update, setStep, reset } = useBooking();
   const { user } = useAuth();
+
+  // A booking is always for the signed-in patient's own account (name, gender and age come from it).
+  useEffect(() => {
+    if (user?.role !== "patient") return;
+    const patch = {};
+    if (draft.patientName !== user.name) patch.patientName = user.name;
+    if (user.gender && draft.gender !== user.gender) patch.gender = user.gender;
+    if (user.age != null && Number(draft.age) !== user.age) patch.age = user.age;
+    if (Object.keys(patch).length) update(patch);
+  }, [user, draft.patientName, draft.gender, draft.age]); // eslint-disable-line react-hooks/exhaustive-deps
   const toast = useToast();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();

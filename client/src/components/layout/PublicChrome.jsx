@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import NotificationsBell from "./NotificationsBell";
 import { Link, useLocation } from "react-router-dom";
 import Icon from "../ui/Icon";
 import { Logo, ThemeToggle } from "../ui";
@@ -84,6 +85,7 @@ export function PublicNav() {
         </nav>
         <div className="pnav-actions">
           <ThemeToggle />
+          {user && user.role !== "admin" && <NotificationsBell />}
           {user ? (
             <Link to={roleHome(user.role)} className="btn btn-ghost pnav-hide">
               <Icon name="grid" size={17} /> Dashboard

@@ -3,6 +3,7 @@ import Icon from "../../components/ui/Icon";
 import { Avatar, ErrorState, Field, SearchBox } from "../../components/ui";
 import { doctorsApi } from "../../api/endpoints";
 import { DURATIONS, SYMPTOMS } from "../../context/BookingContext";
+import { useAuth } from "../../context/AuthContext";
 import { useDebounced } from "../../utils/hooks";
 import { formatDate, formatTime, todayInputValue } from "../../utils/format";
 
@@ -16,18 +17,28 @@ const fee = (n) => (typeof n === "number" ? `Rs ${n.toLocaleString("en-PK")}` : 
 
 /* ---------------- Step 1: patient ---------------- */
 export function StepPatient({ draft, update, errors }) {
+  const { user } = useAuth();
+  const own = user?.role === "patient";
+  const lockGender = own && !!user.gender;
+  const lockAge = own && user.age != null;
   const setAge = (n) => update({ age: Math.min(120, Math.max(1, n)) });
   return (
     <div className="stack" style={{ gap: 22 }}>
+      {own && (
+        <div className="alert alert-info">
+          <Icon name="info" size={18} />
+          <span>This appointment is for <b>your own account</b>. To book for someone else, they need to create their own account, so records and allergy checks stay with the right person.</span>
+        </div>
+      )}
       <Field label="Patient name" htmlFor="b-name" error={errors.patientName}>
-        <input id="b-name" className="input" placeholder="Full name of the patient" value={draft.patientName} onChange={(e) => update({ patientName: e.target.value })} aria-invalid={!!errors.patientName} autoComplete="name" />
+        <input id="b-name" className="input" placeholder="Full name of the patient" value={draft.patientName} onChange={(e) => update({ patientName: e.target.value })} aria-invalid={!!errors.patientName} autoComplete="name" disabled={own} />
       </Field>
 
       <div className="field">
         <span className="label" id="b-gender-l">Gender</span>
         <div className="choice-row" role="radiogroup" aria-labelledby="b-gender-l">
           {GENDERS.map((g) => (
-            <button key={g.value} type="button" role="radio" aria-checked={draft.gender === g.value} className={`choice ${draft.gender === g.value ? "is-selected" : ""}`} onClick={() => update({ gender: g.value })}>
+            <button key={g.value} type="button" role="radio" aria-checked={draft.gender === g.value} className={`choice ${draft.gender === g.value ? "is-selected" : ""}`} onClick={() => update({ gender: g.value })} disabled={lockGender}>
               {draft.gender === g.value && <Icon name="check" size={16} strokeWidth={3} />}
               {g.label}
             </button>
@@ -39,11 +50,11 @@ export function StepPatient({ draft, update, errors }) {
       <div className="field">
         <label htmlFor="b-age">Age</label>
         <div className="age-stepper">
-          <button type="button" className="btn btn-outline btn-icon" onClick={() => setAge((Number(draft.age) || 1) - 1)} aria-label="Decrease age">
+          <button type="button" className="btn btn-outline btn-icon" onClick={() => setAge((Number(draft.age) || 1) - 1)} aria-label="Decrease age" disabled={lockAge}>
             <Icon name="minus" size={18} />
           </button>
-          <input id="b-age" className="input age-input" inputMode="numeric" value={draft.age} onChange={(e) => update({ age: e.target.value === "" ? "" : Math.min(120, Number(e.target.value.replace(/\D/g, "")) || 0) })} aria-invalid={!!errors.age} />
-          <button type="button" className="btn btn-outline btn-icon" onClick={() => setAge((Number(draft.age) || 0) + 1)} aria-label="Increase age">
+          <input id="b-age" className="input age-input" inputMode="numeric" value={draft.age} onChange={(e) => update({ age: e.target.value === "" ? "" : Math.min(120, Number(e.target.value.replace(/\D/g, "")) || 0) })} aria-invalid={!!errors.age} disabled={lockAge} />
+          <button type="button" className="btn btn-outline btn-icon" onClick={() => setAge((Number(draft.age) || 0) + 1)} aria-label="Increase age" disabled={lockAge}>
             <Icon name="plus" size={18} />
           </button>
           <span className="muted">years</span>
